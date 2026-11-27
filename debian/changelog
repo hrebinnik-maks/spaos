@@ -1,3 +1,9 @@
+count-files (1.2) noble; urgency=medium
+
+  * Prepare package for Launchpad PPA.
+
+ -- Maksym Hrebinnyk <grebinnikmaksim8@gmail.com>  Fri, 27 Nov 2026 20:18:00 +0200
+
 count-files (1.1) unstable; urgency=medium
 
   * Add configuration file.
