@@ -1,0 +1,10 @@
+#!/bin/sh
+
+set -e
+
+if [ "$1" = "configure" ]; then
+    echo "count-files installed successfully!"
+    echo "Run 'count_files' to use the script."
+fi
+
+exit 0
