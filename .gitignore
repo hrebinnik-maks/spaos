@@ -19,3 +19,12 @@ dist/
 *.src.rpm
 *.tar.gz
 rpmbuild/
+
+# Debian build files
+*.deb
+*.buildinfo
+*.changes
+*.dsc
+*.build
+*.debian.tar.*
+*.orig.tar.*

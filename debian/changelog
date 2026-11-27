@@ -1,0 +1,5 @@
+count-files (1.0) unstable; urgency=medium
+
+  * Initial DEB package release.
+
+ -- Maksym Hrebinnyk <grebinnikmaksim8@gmail.com>  Wed, 25 Nov 2026 16:34:00 +0200

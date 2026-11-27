@@ -1,0 +1,15 @@
+Source: count-files
+Section: utils
+Priority: optional
+Maintainer: Maksym Hrebinnyk <grebinnikmaksim8@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.5.1
+Homepage: https://github.com/hrebinnik-maks/spaos
+
+Package: count-files
+Architecture: all
+Depends: ${misc:Depends}, bash, coreutils, findutils, gawk
+Description: Bash script for counting files
+ A simple Bash script that counts files in a specified
+ directory, including recursive search and file size
+ calculation.
