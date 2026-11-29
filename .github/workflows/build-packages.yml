@@ -21,8 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install cache tools
+        run: dnf install -y tar gzip zstd
+
+      - name: Cache DNF packages
+        uses: actions/cache@v5
+        with:
+          path: /var/cache/libdnf5
+          key: dnf-${{ matrix.fedora }}-${{ hashFiles('rpm/count-files.spec') }}-v1
+          restore-keys: |
+            dnf-${{ matrix.fedora }}-
+
       - name: Install build tools
-        run: dnf install -y rpm-build rpmdevtools tar gzip
+        run: dnf --setopt=keepcache=1 install -y rpm-build rpmdevtools
 
       - name: Setup RPM build environment
         run: rpmdev-setuptree
@@ -61,10 +72,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Prepare APT cache
+        run: |
+          mkdir -p .cache/apt/archives/partial
+          chmod a+rwx .cache/apt/archives .cache/apt/archives/partial
+
+      - name: Cache APT packages
+        uses: actions/cache@v5
+        with:
+          path: .cache/apt/archives
+          key: apt-${{ matrix.ubuntu }}-${{ hashFiles('debian/control') }}-v1
+          restore-keys: |
+            apt-${{ matrix.ubuntu }}-
+
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential debhelper devscripts
+          sudo apt-get \
+            -o Dir::Cache::archives="$GITHUB_WORKSPACE/.cache/apt/archives" \
+            -o APT::Keep-Downloaded-Packages=true \
+            install -y build-essential debhelper devscripts
 
       - name: Prepare build directory
         run: |
