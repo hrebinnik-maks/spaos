@@ -72,3 +72,27 @@ jobs:
         with:
           name: deb-package
           path: build/*.deb
+          
+  test-script:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check syntax
+        run: bash -n count_files.sh
+
+      - name: Test script
+        run: |
+          mkdir -p test-dir/subdir
+          printf 'abc' > test-dir/one.txt
+          printf '12345' > test-dir/subdir/two.txt
+          printf 'x' > test-dir/other.log
+
+          result=$(bash count_files.sh test-dir txt)
+          echo "$result"
+
+          echo "$result" | grep -Fq "Кількість звичайних файлів: 2"
+          echo "$result" | grep -Fq "Кількість файлів .txt: 1"
+          echo "$result" | grep -Fq "Кількість файлів рекурсивно: 3"
+          echo "$result" | grep -Fq "Загальний розмір файлів .txt: 8 байт"
