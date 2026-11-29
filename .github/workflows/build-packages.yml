@@ -3,6 +3,7 @@ name: Build Packages
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -96,3 +97,30 @@ jobs:
           echo "$result" | grep -Fq "Кількість файлів .txt: 1"
           echo "$result" | grep -Fq "Кількість файлів рекурсивно: 3"
           echo "$result" | grep -Fq "Загальний розмір файлів .txt: 8 байт"
+
+  create-release:
+    needs: [build-rpm, build-deb, test-script]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*-package'
+          path: artifacts
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            artifacts/rpm-package/*.rpm \
+            artifacts/deb-package/*.deb \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
