@@ -11,7 +11,12 @@ on:
 jobs:
   build-rpm:
     runs-on: ubuntu-latest
-    container: fedora:latest
+
+    strategy:
+      matrix:
+        fedora: ['44', '45']
+
+    container: fedora:${{ matrix.fedora }}
 
     steps:
       - uses: actions/checkout@v4
@@ -43,11 +48,15 @@ jobs:
       - name: Upload RPM artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rpm-package
+          name: rpm-package-fedora-${{ matrix.fedora }}
           path: artifacts/rpm/*.rpm
 
   build-deb:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ubuntu: [ubuntu-22.04, ubuntu-24.04]
+
+    runs-on: ${{ matrix.ubuntu }}
 
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +80,7 @@ jobs:
       - name: Upload DEB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: deb-package
+          name: deb-package-${{ matrix.ubuntu }}
           path: build/*.deb
           
   test-script:
@@ -107,20 +116,26 @@ jobs:
       contents: write
 
     steps:
-      - name: Download packages
+      - name: Download RPM package
         uses: actions/download-artifact@v4
         with:
-          pattern: '*-package'
-          path: artifacts
+          name: rpm-package-fedora-45
+          path: release-files
 
+      - name: Download DEB package
+        uses: actions/download-artifact@v4
+        with:
+          name: deb-package-ubuntu-24.04
+          path: release-files
+      
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            artifacts/rpm-package/*.rpm \
-            artifacts/deb-package/*.deb \
+            release-files/*.rpm \
+            release-files/*.deb \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
             --verify-tag
