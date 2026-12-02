@@ -32,5 +32,6 @@ rpmbuild/
 # Local Jenkins configuration
 .env
 
-# Jenkins data
+# Jenkins data and backups
 /jenkins-data/
+/jenkins-backups/

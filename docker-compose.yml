@@ -6,7 +6,7 @@ services:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:50000:50000"
     volumes:
-      - ./jenkins-data:/var/jenkins_home:Z
+      - ./jenkins-data:/var/jenkins_home:z
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - jenkins-net
@@ -52,6 +52,20 @@ services:
       - JENKINS_WEB_SOCKET=true
     networks:
       - jenkins-net
+      
+  jenkins-backup:
+    image: alpine:3.23
+    container_name: jenkins-backup
+    restart: unless-stopped
+    volumes:
+      - ./jenkins-data:/data:ro,z
+      - ./jenkins-backups:/backups:Z
+    command:
+      - /bin/sh
+      - -c
+      - |
+        echo '0 3 * * * tar -czf /backups/jenkins-backup.tar.gz -C /data .' > /etc/crontabs/root
+        exec crond -f -l 2
 
 networks:
   jenkins-net:
