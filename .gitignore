@@ -28,3 +28,6 @@ rpmbuild/
 *.build
 *.debian.tar.*
 *.orig.tar.*
+
+# Local Jenkins configuration
+.env

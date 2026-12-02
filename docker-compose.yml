@@ -1,0 +1,33 @@
+services:
+  jenkins-master:
+    build: ./jenkins/master
+    container_name: jenkins-master
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - jenkins-net
+
+  jenkins-agent:
+    build: ./jenkins/agent
+    container_name: jenkins-agent
+    init: true
+    depends_on:
+      - jenkins-master
+    environment:
+      - JENKINS_URL=http://jenkins-master:8080
+      - JENKINS_AGENT_NAME=agent-1
+      - JENKINS_SECRET=${JENKINS_SECRET:-}
+      - JENKINS_WEB_SOCKET=true
+    networks:
+      - jenkins-net
+
+volumes:
+  jenkins_home:
+
+networks:
+  jenkins-net:
+    driver: bridge
