@@ -6,7 +6,7 @@ services:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:50000:50000"
     volumes:
-      - jenkins_home:/var/jenkins_home
+      - ./jenkins-data:/var/jenkins_home:Z
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - jenkins-net
@@ -52,9 +52,6 @@ services:
       - JENKINS_WEB_SOCKET=true
     networks:
       - jenkins-net
-
-volumes:
-  jenkins_home:
 
 networks:
   jenkins-net:

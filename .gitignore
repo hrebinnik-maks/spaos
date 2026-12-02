@@ -31,3 +31,6 @@ rpmbuild/
 
 # Local Jenkins configuration
 .env
+
+# Jenkins data
+/jenkins-data/
