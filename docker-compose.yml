@@ -24,6 +24,34 @@ services:
       - JENKINS_WEB_SOCKET=true
     networks:
       - jenkins-net
+  
+  jenkins-agent-python:
+    build: ./jenkins/agent-python
+    container_name: jenkins-agent-python
+    init: true
+    depends_on:
+      - jenkins-master
+    environment:
+      - JENKINS_URL=http://jenkins-master:8080
+      - JENKINS_AGENT_NAME=agent-python
+      - JENKINS_SECRET=${JENKINS_PYTHON_SECRET}
+      - JENKINS_WEB_SOCKET=true
+    networks:
+      - jenkins-net
+
+  jenkins-agent-node:
+    build: ./jenkins/agent-node
+    container_name: jenkins-agent-node
+    init: true
+    depends_on:
+      - jenkins-master
+    environment:
+      - JENKINS_URL=http://jenkins-master:8080
+      - JENKINS_AGENT_NAME=agent-node
+      - JENKINS_SECRET=${JENKINS_NODE_SECRET}
+      - JENKINS_WEB_SOCKET=true
+    networks:
+      - jenkins-net
 
 volumes:
   jenkins_home:
