@@ -22,6 +22,10 @@ services:
       - JENKINS_AGENT_NAME=agent-1
       - JENKINS_SECRET=${JENKINS_SECRET:-}
       - JENKINS_WEB_SOCKET=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID}"
     networks:
       - jenkins-net
   
