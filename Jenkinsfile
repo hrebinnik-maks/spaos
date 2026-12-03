@@ -131,14 +131,16 @@ pipeline {
             steps {
                 withCredentials([string(credentialsId: 'github-release-token', variable: 'GH_TOKEN')]) {
                     sh '''
-                        gh release view jenkins-lab8 --repo hrebinnik-maks/spaos ||
-                        gh release create jenkins-lab8 \
+                        RELEASE_TAG="lab8-rpm${RPM_VERSION}-deb${DEB_VERSION}"
+
+                        gh release view "$RELEASE_TAG" --repo hrebinnik-maks/spaos ||
+                        gh release create "$RELEASE_TAG" \
                             --repo hrebinnik-maks/spaos \
                             --target main \
-                            --title "Jenkins Lab 8" \
+                            --title "RPM ${RPM_VERSION} / DEB ${DEB_VERSION}" \
                             --notes "Packages built by Jenkins"
 
-                        gh release upload jenkins-lab8 \
+                        gh release upload "$RELEASE_TAG" \
                             *.rpm *.deb \
                             --repo hrebinnik-maks/spaos \
                             --clobber
