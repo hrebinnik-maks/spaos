@@ -140,6 +140,10 @@ pipeline {
 
         failure {
             echo 'Build failed!'
+            
+            mail to: 'grebinnikmaksim8@gmail.com',
+                 subject: "Jenkins: ${env.JOB_NAME} - FAILURE",
+                 body: "Build #${env.BUILD_NUMBER} failed.\n${env.BUILD_URL}"
         }
 
         cleanup {
