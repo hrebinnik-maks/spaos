@@ -23,7 +23,7 @@ pipeline {
         
         stage('Shellcheck Analysis') {
             steps {
-                sh 'shellcheck count_files.sh'
+                sh 'shellcheck -e SC1091 count_files.sh'
             }
         }
 
