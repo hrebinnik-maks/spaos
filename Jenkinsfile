@@ -126,6 +126,26 @@ pipeline {
                 '''
             }
         }
+
+        stage('Publish Packages') {
+            steps {
+                withCredentials([string(credentialsId: 'github-release-token', variable: 'GH_TOKEN')]) {
+                    sh '''
+                        gh release view jenkins-lab8 --repo hrebinnik-maks/spaos ||
+                        gh release create jenkins-lab8 \
+                            --repo hrebinnik-maks/spaos \
+                            --target main \
+                            --title "Jenkins Lab 8" \
+                            --notes "Packages built by Jenkins"
+
+                        gh release upload jenkins-lab8 \
+                            *.rpm *.deb \
+                            --repo hrebinnik-maks/spaos \
+                            --clobber
+                    '''
+                }
+            }
+        }
     }
 
     post {
@@ -140,7 +160,7 @@ pipeline {
 
         failure {
             echo 'Build failed!'
-            
+
             mail to: 'grebinnikmaksim8@gmail.com',
                  subject: "Jenkins: ${env.JOB_NAME} - FAILURE",
                  body: "Build #${env.BUILD_NUMBER} failed.\n${env.BUILD_URL}"
