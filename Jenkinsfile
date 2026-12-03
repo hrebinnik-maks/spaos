@@ -20,6 +20,12 @@ pipeline {
                 sh 'bash count_files.sh /tmp txt'
             }
         }
+        
+        stage('Shellcheck Analysis') {
+            steps {
+                sh 'shellcheck count_files.sh'
+            }
+        }
 
         stage('Build RPM') {
             agent {
