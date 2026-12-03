@@ -20,66 +20,73 @@ pipeline {
                 sh 'bash count_files.sh /tmp txt'
             }
         }
-        
+
         stage('Shellcheck Analysis') {
             steps {
                 sh 'shellcheck -e SC1091 count_files.sh'
             }
         }
 
-        stage('Build RPM') {
-            agent {
-                docker {
-                    image 'fedora:45'
-                    args '-u root'
-                    reuseNode true
+        stage('Build Packages') {
+            parallel {
+                stage('Build RPM') {
+                    agent {
+                        docker {
+                            image 'fedora:45'
+                            args '-u root'
+                            reuseNode true
+                        }
+                    }
+
+                    steps {
+                        sh '''
+                            dnf install -y rpm-build rpmdevtools tar gzip
+                            export HOME=/root
+                            rpmdev-setuptree
+
+                            mkdir -p ~/rpmbuild/SOURCES/count-files-${RPM_VERSION}
+                            cp count_files.sh rpm/count_files.1 rpm/count-files.conf ~/rpmbuild/SOURCES/count-files-${RPM_VERSION}/
+
+                            cd ~/rpmbuild/SOURCES
+                            tar czvf count-files-${RPM_VERSION}.tar.gz count-files-${RPM_VERSION}
+
+                            cp "$WORKSPACE/rpm/count-files.spec" ~/rpmbuild/SPECS/
+                            rpmbuild -ba ~/rpmbuild/SPECS/count-files.spec
+                            cp ~/rpmbuild/RPMS/noarch/*.rpm "$WORKSPACE/"
+                        '''
+                    }
                 }
-            }
-            steps {
-                sh '''
-                    dnf install -y rpm-build rpmdevtools tar gzip
-                    export HOME=/root
-                    rpmdev-setuptree
 
-                    mkdir -p ~/rpmbuild/SOURCES/count-files-${RPM_VERSION}
-                    cp count_files.sh rpm/count_files.1 rpm/count-files.conf ~/rpmbuild/SOURCES/count-files-${RPM_VERSION}/
+                stage('Build DEB') {
+                    agent {
+                        docker {
+                            image 'ubuntu:24.04'
+                            args '-u root'
+                            reuseNode true
+                        }
+                    }
 
-                    cd ~/rpmbuild/SOURCES
-                    tar czvf count-files-${RPM_VERSION}.tar.gz count-files-${RPM_VERSION}
+                    steps {
+                        sh '''
+                            apt-get update
+                            apt-get install -y build-essential debhelper devscripts
 
-                    cp "$WORKSPACE/rpm/count-files.spec" ~/rpmbuild/SPECS/
-                    rpmbuild -ba ~/rpmbuild/SPECS/count-files.spec
-                    cp ~/rpmbuild/RPMS/noarch/*.rpm "$WORKSPACE/"
-                '''
-            }
-        }
+                            mkdir -p build/count-files-${DEB_VERSION}
+                            cp count_files.sh build/count-files-${DEB_VERSION}/
+                            cp -r debian build/count-files-${DEB_VERSION}/
 
-        stage('Build DEB') {
-            agent {
-                docker {
-                    image 'ubuntu:24.04'
-                    args '-u root'
-                    reuseNode true
+                            chmod +x build/count-files-${DEB_VERSION}/debian/rules
+                            chmod +x build/count-files-${DEB_VERSION}/debian/postinst
+                            chmod +x build/count-files-${DEB_VERSION}/debian/prerm
+
+                            cd build/count-files-${DEB_VERSION}
+                            dpkg-buildpackage -us -uc -b
+
+                            cp ../*.deb "$WORKSPACE/"
+                            chown -R 1000:1000 "$WORKSPACE/build"
+                        '''
+                    }
                 }
-            }
-            steps {
-                sh '''
-                    apt-get update
-                    apt-get install -y build-essential debhelper devscripts
-
-                    mkdir -p build/count-files-${DEB_VERSION}
-                    cp count_files.sh build/count-files-${DEB_VERSION}/
-                    cp -r debian build/count-files-${DEB_VERSION}/
-
-                    chmod +x build/count-files-${DEB_VERSION}/debian/rules
-                    chmod +x build/count-files-${DEB_VERSION}/debian/postinst
-                    chmod +x build/count-files-${DEB_VERSION}/debian/prerm
-
-                    cd build/count-files-${DEB_VERSION}
-                    dpkg-buildpackage -us -uc -b
-
-                    cp ../*.deb "$WORKSPACE/"
-                '''
             }
         }
 
@@ -91,6 +98,7 @@ pipeline {
                     reuseNode true
                 }
             }
+
             steps {
                 sh '''
                     dnf install -y ./count-files-*.rpm
@@ -108,6 +116,7 @@ pipeline {
                     reuseNode true
                 }
             }
+
             steps {
                 sh '''
                     apt-get update
@@ -120,12 +129,22 @@ pipeline {
     }
 
     post {
+        always {
+            echo 'Pipeline finished.'
+        }
+
         success {
             archiveArtifacts artifacts: '*.rpm,*.deb'
             echo 'Build completed successfully!'
         }
+
         failure {
             echo 'Build failed!'
+        }
+
+        cleanup {
+            echo 'Cleaning workspace...'
+            deleteDir()
         }
     }
 }
